@@ -76,7 +76,7 @@ loader.load('/cars/nissan_skyline/scene.gltf', (gltf) => {
   car.add(model)
 })
 
-const sun = new THREE.DirectionalLight(0xffffff, 1)
+const sun = new THREE.DirectionalLight(0xffffff, 0.3)
 sun.position.set(5, 10, 5)
 scene.add(sun)
 scene.add(new THREE.AmbientLight(0xffffff, 0.4))
@@ -129,7 +129,40 @@ if (keys[' ']) carAngle += (keys['ArrowLeft'] || keys['a']) ? 0.015 : (keys['Arr
   camera.position.y = 3.5
   camera.lookAt(car.position)
 }
+// Street lights
+const lightPolemat = new THREE.MeshStandardMaterial({ color: 0x888888 })
+const lightGlowMat = new THREE.MeshStandardMaterial({ color: 0xffffaa, emissive: 0xffffaa, emissiveIntensity: 1 })
 
+for (let i = -20; i < 20; i++) {
+  for (let side of [-1, 1]) {
+    // Pole
+    const pole = new THREE.Mesh(new THREE.BoxGeometry(0.15, 4, 0.15), lightPolemat)
+    pole.position.set(side * 6, 2, i * 12)
+    scene.add(pole)
+
+    // Light head
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.2, 0.6), lightGlowMat)
+    head.position.set(side * 6, 4.1, i * 12)
+    scene.add(head)
+
+    // Actual point light
+    const pointLight = new THREE.PointLight(0xffffaa, 1.5, 15)
+    pointLight.position.set(side * 6, 4, i * 12)
+    scene.add(pointLight)
+  }
+}
+
+// Neon building lights
+const neonColors = [0xff0080, 0x00ffff, 0xff6600, 0x00ff88, 0xff00ff]
+for (let i = -20; i < 20; i++) {
+  for (let side of [-1, 1]) {
+    const color = neonColors[Math.floor(Math.random() * neonColors.length)]
+    const neonMat = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.8 })
+    const neon = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.5, 0.1), neonMat)
+    neon.position.set(side * (14 + Math.random() * 5), 3 + Math.random() * 4, i * 8 + Math.random() * 4)
+    scene.add(neon)
+  }
+}
 function animate() {
   requestAnimationFrame(animate)
   update()
