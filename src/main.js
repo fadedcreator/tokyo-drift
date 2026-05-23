@@ -1,5 +1,8 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js'
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
 const scene = new THREE.Scene()
 scene.background = new THREE.Color(0x1a1a2e)
 
@@ -163,10 +166,19 @@ for (let i = -20; i < 20; i++) {
     scene.add(neon)
   }
 }
+const composer = new EffectComposer(renderer)
+composer.addPass(new RenderPass(scene, camera))
+composer.addPass(new UnrealBloomPass(
+  new THREE.Vector2(window.innerWidth, window.innerHeight),
+  0.8,  // strength
+  0.4,  // radius
+  0.2   // threshold
+))
+
 function animate() {
   requestAnimationFrame(animate)
   update()
-  renderer.render(scene, camera)
+  composer.render()
 }
 
 animate()
