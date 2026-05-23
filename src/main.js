@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 const scene = new THREE.Scene()
 scene.background = new THREE.Color(0x1a1a2e)
 
@@ -64,11 +64,17 @@ for (let i = -20; i < 20; i++) {
 }
 
 // Car
-const carGeo = new THREE.BoxGeometry(2, 0.6, 4)
-const carMat = new THREE.MeshStandardMaterial({ color: 0xff4400 })
-const car = new THREE.Mesh(carGeo, carMat)
-car.position.y = 0.3
+const car = new THREE.Group()
+car.position.y = 0
 scene.add(car)
+
+const loader = new GLTFLoader()
+loader.load('/cars/nissan_skyline/scene.gltf', (gltf) => {
+  const model = gltf.scene
+  model.scale.set(0.01, 0.01, 0.01)
+  model.rotation.y = Math.PI
+  car.add(model)
+})
 
 const sun = new THREE.DirectionalLight(0xffffff, 1)
 sun.position.set(5, 10, 5)
